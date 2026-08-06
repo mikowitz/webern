@@ -52,7 +52,6 @@ defmodule Webern.Mixfile do
     [
       {:credo, "~> 1.7"},
       {:ex_doc, "~> 0.40.3"},
-      {:inch_ex, "~> 0.5.6", only: :docs},
       {:mix_test_watch, "~> 1.4", only: :test, runtime: false}
     ]
   end
