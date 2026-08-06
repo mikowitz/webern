@@ -41,7 +41,7 @@ defmodule Webern do
   on Wikipedia
   """
 
-  alias Webern.{Row, Matrix, Lilypond}
+  alias Webern.{Lilypond, Matrix, Row}
 
   @type row :: Row.t
   @type matrix :: Matrix.t

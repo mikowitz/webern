@@ -1,23 +1,16 @@
 # This file is responsible for configuring your application
 # and its dependencies with the aid of the Mix.Config module.
-use Mix.Config
+import Config
 
-if Mix.env == :dev do
+if Mix.env() == :test do
   config :mix_test_watch,
     clear: true,
     tasks: [
       "test",
       "docs",
-      "credo --strict",
-      "dogma",
+      "credo --strict"
     ]
-
 end
-
-config :dogma,
-  exclude: [
-    ~r(\Atest/)
-  ]
 
 # This configuration is loaded before any dependency and is restricted
 # to this project. If another project depends on this project, this

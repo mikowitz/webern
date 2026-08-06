@@ -40,7 +40,7 @@ defmodule Webern.Row do
       }
 
   """
-  @spec new([integer]) :: __MODULE__.t
+  @spec new([integer]) :: __MODULE__.t()
   def new(pitch_classes) do
     %__MODULE__{pitch_classes: pitch_classes}
   end
@@ -57,7 +57,7 @@ defmodule Webern.Row do
       }
 
   """
-  @spec prime(__MODULE__.t, integer) :: __MODULE__.t
+  @spec prime(__MODULE__.t(), integer) :: __MODULE__.t()
   def prime(row = %__MODULE__{}, start) do
     row |> zero |> transpose(start)
   end
@@ -75,7 +75,7 @@ defmodule Webern.Row do
       }
 
   """
-  @spec retrograde(__MODULE__.t, integer) :: __MODULE__.t
+  @spec retrograde(__MODULE__.t(), integer) :: __MODULE__.t()
   def retrograde(row = %__MODULE__{}, start) do
     row |> zero |> transpose(start) |> _retrograde
   end
@@ -92,7 +92,7 @@ defmodule Webern.Row do
       }
 
   """
-  @spec inverse(__MODULE__.t, integer) :: __MODULE__.t
+  @spec inverse(__MODULE__.t(), integer) :: __MODULE__.t()
   def inverse(row = %__MODULE__{}, start) do
     row |> zero |> transpose(start) |> _inverse
   end
@@ -110,7 +110,7 @@ defmodule Webern.Row do
       }
 
   """
-  @spec retrograde_inverse(__MODULE__.t, integer) :: __MODULE__.t
+  @spec retrograde_inverse(__MODULE__.t(), integer) :: __MODULE__.t()
   def retrograde_inverse(row = %__MODULE__{}, start) do
     row |> zero |> transpose(start) |> _inverse |> _retrograde
   end
@@ -128,7 +128,7 @@ defmodule Webern.Row do
       }
 
   """
-  @spec inverse_retrograde(__MODULE__.t, integer) :: __MODULE__.t
+  @spec inverse_retrograde(__MODULE__.t(), integer) :: __MODULE__.t()
   def inverse_retrograde(row = %__MODULE__{}, start) do
     row |> zero |> transpose(start) |> _retrograde |> _inverse
   end
@@ -164,14 +164,15 @@ defmodule Webern.Row do
       ["ef", "f", "e", "fs", "g", "a", "af", "bf", "b", "cs", "c", "d"]
 
   """
-  @spec to_list(__MODULE__.t, Keyword.t | nil) :: [integer] | [String.t]
+  @spec to_list(__MODULE__.t(), Keyword.t() | nil) :: [integer] | [String.t()]
   def to_list(row = %__MODULE__{}, opts \\ []) do
-    with  to_pitches <- Keyword.get(opts, :to_pitches, false),
-          zero_pitch <- Keyword.get(opts, :zero_pitch, "c"),
-    do: to_list(row, to_pitches, zero_pitch)
+    with to_pitches <- Keyword.get(opts, :to_pitches, false),
+         zero_pitch <- Keyword.get(opts, :zero_pitch, "c"),
+         do: to_list(row, to_pitches, zero_pitch)
   end
 
   defp to_list(%__MODULE__{pitch_classes: pcs}, false, _), do: pcs
+
   defp to_list(row = %__MODULE__{}, true, zero_pitch) do
     with zero_pci <- Enum.find_index(@pitch_classes, &(&1 == zero_pitch)) do
       row |> transpose(zero_pci) |> to_pitch_classes
@@ -183,7 +184,7 @@ defmodule Webern.Row do
   end
 
   defp zero(%__MODULE__{pitch_classes: [h | _] = pitch_classes}) do
-    new(Enum.map(pitch_classes, &(normalize(&1 - h))))
+    new(Enum.map(pitch_classes, &normalize(&1 - h)))
   end
 
   defp _retrograde(%__MODULE__{pitch_classes: pitch_classes}) do
@@ -191,14 +192,14 @@ defmodule Webern.Row do
   end
 
   defp _inverse(%__MODULE__{pitch_classes: [h | _] = pitch_classes}) do
-    new(Enum.map(pitch_classes, &(normalize(2 * h - &1))))
+    new(Enum.map(pitch_classes, &normalize(2 * h - &1)))
   end
 
   defp transpose(%__MODULE__{pitch_classes: pitch_classes}, interval) do
-    new(Enum.map(pitch_classes, &(normalize(&1 + interval))))
+    new(Enum.map(pitch_classes, &normalize(&1 + interval)))
   end
 
-  defp normalize(n) when n < 0, do: normalize(n + (-n * 12))
+  defp normalize(n) when n < 0, do: normalize(n + -n * 12)
   defp normalize(n), do: rem(n, 12)
 end
 
@@ -206,9 +207,8 @@ defimpl String.Chars, for: Webern.Row do
   def to_string(row = %Webern.Row{}) do
     row
     |> Webern.Row.to_list(to_pitches: true)
-    |> Enum.map(&String.ljust(&1, 4))
-    |> Enum.join("")
-    |> String.strip
+    |> Enum.map_join("", &String.pad_trailing(&1, 4))
+    |> String.trim()
   end
 end
 
@@ -219,9 +219,7 @@ defimpl Webern.Lilypond, for: Webern.Row do
   Generates the contents for a lilypond document to display `row` on a staff
   """
   def to_lily(row = %Webern.Row{}) do
-    Utils.lilypond_file_content(
-      "      " <> row_pitches_to_lily(row)
-    )
+    Utils.lilypond_file_content("      " <> row_pitches_to_lily(row))
   end
 
   @doc """
@@ -231,7 +229,6 @@ defimpl Webern.Lilypond, for: Webern.Row do
   def row_pitches_to_lily(row = %Webern.Row{}) do
     row
     |> Webern.Row.to_list(to_pitches: true)
-    |> Enum.map(&"#{&1}'")
-    |> Enum.join(" ")
+    |> Enum.map_join(" ", &"#{&1}'")
   end
 end

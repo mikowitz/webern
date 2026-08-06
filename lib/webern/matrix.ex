@@ -64,8 +64,7 @@ end
 defimpl String.Chars, for: Webern.Matrix do
   def to_string(%Webern.Matrix{primes: primes}) do
     primes
-    |> Enum.map(&Kernel.to_string/1)
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", &Kernel.to_string/1)
   end
 end
 
@@ -92,8 +91,10 @@ defimpl Webern.Lilypond, for: Webern.Matrix do
 
   defp matrix_pitches_to_lily(matrix = %Webern.Matrix{}) do
     [:p, :r, :i, :ri, :ir]
-    |> Enum.map(&transformation_form_to_lily(matrix, &1))
-    |> Enum.join("\n      \\bar \"||\"\n")
+    |> Enum.map_join(
+      "\n      \\bar \"||\"\n",
+      &transformation_form_to_lily(matrix, &1)
+    )
   end
 
   defp transformation_form_to_lily(matrix, transform) do
@@ -105,8 +106,7 @@ defimpl Webern.Lilypond, for: Webern.Matrix do
         |> add_transformation_markup(transform, List.first(p.pitch_classes))
       end
     end)
-    |> Enum.map(&"      #{&1}")
-    |> Enum.join("\n")
+    |> Enum.map_join("\n", &"      #{&1}")
   end
 
   defp add_transformation_markup(str, form, index) do
